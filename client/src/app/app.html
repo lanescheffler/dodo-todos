@@ -1,0 +1,89 @@
+<div class="page" [class.view-detail]="store.detailOpen()" [class.view-list]="!store.detailOpen()">
+  <header class="brand">
+    <span class="logo" role="img" aria-label="Dodo bird logo">🦤</span>
+    <div>
+      <h1>Dodo Todos</h1>
+      <p>So simple a dodo can do it.</p>
+    </div>
+  </header>
+
+  <div class="adder up">
+    <input
+      #newTodo
+      class="field in"
+      maxlength="200"
+      aria-label="New todo"
+      placeholder="I need to…"
+      (keydown.enter)="submit(newTodo, addTodo)"
+    />
+    <button type="button" class="primary" (click)="submit(newTodo, addTodo)">Add todo</button>
+  </div>
+
+  @if (store.error()) {
+    <p class="error" role="alert">
+      {{ store.error() }}
+      <button type="button" (click)="store.load()">Reload</button>
+    </p>
+  }
+
+  <div class="cols">
+    <app-todo-list />
+
+    <main class="detail up">
+      @if (store.selected(); as todo) {
+        <button type="button" class="back up" (click)="store.detailOpen.set(false)">← All todos</button>
+        <div class="title-row">
+          <input
+            #title
+            class="todo-title"
+            maxlength="200"
+            aria-label="Todo name (edit in place)"
+            [value]="todo.title"
+            (keydown.enter)="title.blur()"
+            (change)="rename(todo, title)"
+          />
+          <button type="button" class="delete-todo" (click)="store.deleteTodo(todo)">Delete</button>
+        </div>
+        <p class="summary" role="status">
+          {{ todo.steps.length ? doneCount(todo) + ' of ' + todo.steps.length + ' steps done' : 'Add your first step below.' }}
+        </p>
+        @if (isDone(todo)) {
+          <div class="all-done">✓ All steps done. This todo is complete.</div>
+        }
+
+        <div class="steps" role="list">
+          @for (step of todo.steps; track step._id) {
+            <app-step-item [todo]="todo" [step]="step" [number]="$index + 1" />
+          }
+        </div>
+
+        @for (id of [todo._id]; track id) {
+          <div class="row">
+            <input
+              #newStep
+              class="field in"
+              maxlength="300"
+              aria-label="New step"
+              placeholder="Add a step and press Enter"
+              (keydown.enter)="submit(newStep, store.addStep.bind(store, id))"
+            />
+            <button type="button" class="secondary up" (click)="submit(newStep, store.addStep.bind(store, id))">Add</button>
+          </div>
+        }
+      } @else {
+        <p class="empty">
+          {{ store.loading() ? 'Loading…' : 'Nothing to do yet. Type a todo above and press Enter.' }}
+        </p>
+      }
+
+      @if (store.undoable()) {
+        <button type="button" class="undo up" (click)="store.undo()">Deleted. Undo</button>
+      }
+    </main>
+  </div>
+
+  <footer class="reflection">
+    <blockquote>“If it is not right, do not do it. If it is not true, do not say it.”</blockquote>
+    <p>Marcus Aurelius · <cite>Meditations</cite> 12.17</p>
+  </footer>
+</div>
